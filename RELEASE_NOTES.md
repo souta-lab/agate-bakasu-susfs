@@ -1,6 +1,6 @@
 # Release notes
 
-## 2026-10-22 — SUSFS v2.3.0 on Linux 4.14.336 (non-GKI) 🎉
+## 2026-10-22: SUSFS v2.3.0 on Linux 4.14.336 (non-GKI) 🎉
 
 **This build moves the kernel from SUSFS v1.5.5 (legacy prctl) to SUSFS v2.3.0
 (non-GKI manual port, supercall interface) while keeping BakaSU v4.2.0-rc3 as the root solution.**
@@ -37,7 +37,7 @@ Tested setup:
   **SUSFS Inline hook** method (the 1.5.5 legacy shim is gone).
 - Updated Kconfig and `agate_defconfig` to the 2.3.0 feature set (`SUS_MAP` etc.).
 - Full clean build: 4,607 objects, 0 errors.
-  `artifacts/agate-bakasu-susfs-Image.gz` — sha256
+  `artifacts/agate-bakasu-susfs-Image.gz`: sha256
   `dfb816261b2301a65456e00c419ed34ce7aecd37db7065eb33adb592316e78d1`.
 
 ### Known limitations
@@ -45,7 +45,7 @@ Tested setup:
 - `execveat()` uses the existing BakaSU hooks only (same as the 1.5.5 build).
 - Long-duration stability and vendor features (camera, sound, charging, radio) were not
   exhaustively tested.
-- Upstream SUSFS is marked GPL-3.0, this kernel tree is GPL-2.0-only — do not redistribute
+- Upstream SUSFS is marked GPL-3.0, this kernel tree is GPL-2.0-only, do not redistribute
   combined binaries/sources without a license/compatibility review.
 - Play Integrity `DEVICE`/`STRONG` remain unavailable (TEE-attestation bound); `BASIC` passes.
 

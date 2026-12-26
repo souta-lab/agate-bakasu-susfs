@@ -1,4 +1,4 @@
-# Performance optimization plan — Linux 4.14.336 / agate (MT6893)
+# Performance optimization plan: Linux 4.14.336 / agate (MT6893)
 
 Target: Xiaomi 11T (agate, MT6893), Linux 4.14.336, BakaSU v4.2.0-rc3 + SUSFS v2.3.0.
 Goal: measurable performance improvements without touching thermal/power safety and without
@@ -11,7 +11,7 @@ breaking the root/hiding stack.
 | Compiler flags | `CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE=y`, `CONFIG_LTO_NONE=y` | LTO must stay off for KSU |
 | Preemption / HZ | `CONFIG_PREEMPT=y`, `CONFIG_HZ_250` | 250 Hz |
 | Debug overhead | `CONFIG_DEBUG_KERNEL=y`, `CONFIG_SCHED_DEBUG=y`, **`CONFIG_SCHEDSTATS=y`** | `SLUB_DEBUG`/`PAGE_OWNER`/`KASAN`/`PROVE_LOCKING` are already **off** |
-| Cmdline debug params | `slub_debug=OFZPU`, `page_owner=on` | **Ignored** — the matching configs are not set (no overhead) |
+| Cmdline debug params | `slub_debug=OFZPU`, `page_owner=on` | **Ignored**: the matching configs are not set (no overhead) |
 | TCP | `CONFIG_DEFAULT_TCP_CONG="bic"`, runtime `westwood`, qdisc `pfifo_fast`, **no BBR, no fq/fq_codel** | |
 | ARM64 features | **`CONFIG_ARM64_LSE_ATOMICS` off**, `SHA1_ARM64_CE` / `GHASH_ARM64_CE` / `CRC32_ARM64_CE` off | SHA2/AES CE already on |
 | zram | `lzo [lz4]`, 5.88 GB, swap active | lz4 selected |
@@ -24,7 +24,7 @@ breaking the root/hiding stack.
 ## Baseline measurement (do this before any change)
 
 1. CPU/GPU: Geekbench 6, 3DMark Wild Life, PCMark (record scores + device temperature).
-2. Storage: `fio` (push a static arm64 binary) — `randread 4k`, `randwrite 4k`, `seqread`.
+2. Storage: `fio` (push a static arm64 binary), `randread 4k`, `randwrite 4k`, `seqread`.
 3. Network: `iperf3` over Wi-Fi (local server).
 4. Memory: `dumpsys meminfo`, `cat /sys/block/zram0/mm_stat`.
 5. Boot: cold boot time (`adb shell getprop sys.boot_completed` timing with logcat timestamps).
@@ -34,7 +34,7 @@ Keep the baseline kernel/boot image for rollback.
 
 ---
 
-## Phase 1 — runtime tunables (no rebuild, low risk) ⭐ start here
+## Phase 1: runtime tunables (no rebuild, low risk) ⭐ start here
 
 All of these can be applied with `su -c "echo ... > ..."` and persisted in a KSU module
 `post-fs-data.sh`/`service.sh`. Measure each one; keep only the wins.
@@ -49,9 +49,9 @@ All of these can be applied with `su -c "echo ... > ..."` and persisted in a KSU
 | 1.6 | `dirty_ratio` | 20 | 10–15 | less write burst latency / flash wear |
 | 1.7 | UFS HPB prefetch (`pre_req_max_tr_len`, throttle) | vendor default | test 256 / relaxed | random-read hit rate |
 
-Note: `slub_debug=`/`page_owner=` on the cmdline are dead options on this config — no gain there.
+Note: `slub_debug=`/`page_owner=` on the cmdline are dead options on this config, no gain there.
 
-## Phase 2 — kernel rebuild, config-only (low–moderate risk)
+## Phase 2: kernel rebuild, config-only (low–moderate risk)
 
 | # | Config | Rationale |
 | --- | --- | --- |
@@ -60,12 +60,12 @@ Note: `slub_debug=`/`page_owner=` on the cmdline are dead options on this config
 | 2.3 | `CONFIG_CRYPTO_SHA1_ARM64_CE=y`, `CONFIG_CRYPTO_GHASH_ARM64_CE=y` | TLS/GCM throughput (SHA2/AES CE already on) |
 | 2.4 | `CONFIG_TCP_CONG_BBR=y`, `CONFIG_NET_SCH_FQ=y`, `CONFIG_NET_SCH_FQ_CODEL=y` | keep `westwood` default; allow BBR + fq_codel testing |
 | 2.5 | `CONFIG_SCHEDSTATS=n`, `CONFIG_SCHED_DEBUG=n` | remove scheduler statistics overhead |
-| 2.6 | `CONFIG_HZ_300` (optional) | responsiveness vs power — bench first |
+| 2.6 | `CONFIG_HZ_300` (optional) | responsiveness vs power, bench first |
 | 2.7 | `CONFIG_CRYPTO_ZSTD=y` + zram zstd option (optional) | better compression ratio vs speed trade-off |
 
 Build → flash `boot_a` → re-run the Phase 0 suite. Revert individual configs if a regression appears.
 
-## Phase 3 — targeted patches (moderate risk, bench-driven)
+## Phase 3: targeted patches (moderate risk, bench-driven)
 
 - PELT half-life / capacity tuning in `kernel/sched/pelt.c` (responsiveness).
 - schedutil `iowait_boost` behaviour.
@@ -82,7 +82,7 @@ Build → flash `boot_a` → re-run the Phase 0 suite. Revert individual configs
 | BBRv3 | requires newer TCP APIs |
 | LTO / ThinLTO | must stay off for KernelSU compatibility |
 | `-O3` kernel-wide | size/instability issues in practice |
-| `slub_debug`/`page_owner` removal | already disabled at config level — no effect |
+| `slub_debug`/`page_owner` removal | already disabled at config level, no effect |
 | KSM | CPU/memory trade-off, not a win for this workload |
 | thermal throttling off | unsafe for battery/SoC |
 
