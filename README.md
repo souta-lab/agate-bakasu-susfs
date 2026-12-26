@@ -18,12 +18,12 @@
   <a href="../../forks"><img alt="Forks" src="https://img.shields.io/github/forks/souta-lab/agate-bakasu-susfs?style=flat"></a>
 </p>
 
-**Linux 4.14.336 kernel for Xiaomi 11T (agate / MT6893) — running BakaSU v4.2.0-rc3 + SUSFS v2.3.0 (non-GKI).**
+**Linux 4.14.336 kernel for Xiaomi 11T (agate / MT6893), running BakaSU v4.2.0-rc3 + SUSFS v2.3.0 (non-GKI).**
 
 > **🎉 SUSFS v2.3.0 now runs on Linux 4.14.336 (non-GKI).**
 > Verified on a real Xiaomi 11T (agate / amber) running crDroid 12.10 on Android 16:
 > the kernel boots, BakaSU root works, and the in-kernel SUSFS reports **v2.3.0** with the
-> full 2.x feature set — including **`SUS_MAP`** and **AVC log spoofing** — over the
+> full 2.x feature set (including **`SUS_MAP`** and **AVC log spoofing**) over the
 > **supercall** interface.
 
 This is an independent source repository, not a GitHub fork. The source base is the
@@ -34,7 +34,7 @@ It is **not** a Hydrogen-derived integration.
 
 | Branch | Contents | Status |
 | --- | --- | --- |
-| `main` | Landing page (this README) | — |
+| `main` | Landing page (this README) | - |
 | `feature/susfs-2.3.4.14-port` | BakaSU + **SUSFS v2.3.0** (non-GKI manual port) | **Verified on device** |
 | `bakasu-susfs-4.14` | BakaSU + legacy SUSFS v1.5.5 | Boot-tested |
 | `bakasu-only-4.14` | BakaSU only, no SUSFS | Build-tested |
@@ -47,7 +47,7 @@ It is **not** a Hydrogen-derived integration.
 | Kernel | Linux 4.14.336, ARM64, built with Proton Clang 15 |
 | Root | **BakaSU v4.2.0-rc3** (upstream `dac2d186`, in-tree GPL-2.0 port) |
 | Hook method | **SUSFS Inline hook** (`CONFIG_KSU_SUSFS`); previous builds used Manual Hook |
-| SUSFS | **v2.3.0, NON-GKI port** — supercall (`sys_reboot`) interface, `SUS_MAP`, AVC log spoofing |
+| SUSFS | **v2.3.0, NON-GKI port**: supercall (`sys_reboot`) interface, `SUS_MAP`, AVC log spoofing |
 | Android tested | crDroid v12.10-20260518, Android 16 |
 | Root manager | ReSukiSU, package `com.resukisu.resukisu` |
 | Build status | Object-level + full clean build pass (4,607 objects, 0 errors) |
@@ -59,13 +59,13 @@ It is **not** a Hydrogen-derived integration.
 | Boot | `sys.boot_completed=1`, SELinux Enforcing |
 | Root | `4.2.0-rc3-65-gdac2d186:KernelSU` (`u:r:ksu:s0`) |
 | SUSFS version | `ksu_susfs show version` → **v2.3.0** (variant **NON-GKI**) |
-| SUSFS init | dmesg: `susfs is initialized! version: v2.3.0` — no panic / BUG |
+| SUSFS init | dmesg: `susfs is initialized! version: v2.3.0` (no panic / BUG) |
 | Feature set | `SUS_PATH`, `SUS_MOUNT`, `SUS_KSTAT`, `SPOOF_UNAME`, `ENABLE_LOG`, `HIDE_KSU_SUSFS_SYMBOLS`, `SPOOF_CMDLINE_OR_BOOTCONFIG`, `OPEN_REDIRECT`, **`SUS_MAP`** |
 | Functional tests | `add_sus_path`, `add_sus_map`, `set_uname` → all exit 0 |
 | Boot-time config | custom-ROM trace hiding (`hide_cusrom`), cmdline spoof (green / locked / enforcing), 10 `sus_path` entries |
 | Userspace | sidex15 `susfs4ksu-module` R28 universal binary (auto-detects the 2.x `sys_reboot` ABI) |
 | Runtime stack | Zygisk Next 1.5.2 (3 modules), Vector/LSPosed, AlwaysStrong (TEESimulator-RS), HMA-OSS |
-| Play Integrity | `BASIC` ✓, `DEVICE`/`STRONG` ✗ — hardware-attestation (TEE) bound, unchanged by SUSFS |
+| Play Integrity | `BASIC` ✓, `DEVICE`/`STRONG` ✗ (hardware-attestation (TEE) bound, unchanged by SUSFS) |
 
 ## Why this matters
 
@@ -84,8 +84,8 @@ This branch is a **manual non-GKI port of SUSFS 2.3.0 to Linux 4.14.336**:
 | --- | --- |
 | statx / `SUS_KSTAT` | `vfs_getattr_nosec()` spoof; `vfs_statx()` / `vfs_statx_fd()` syscall hooks (4.14 folds `vfs_stat`/`vfs_fstat`/`vfs_fstatat` into these) |
 | fsnotify | 4.14's 10-argument `handle_event` + `fsnotify_iter_info`; `fsnotify_init_mark(mark, group)`, `fsnotify_add_mark(mark, inode, mnt, dups)` |
-| `compat` readdir | moved to `fs/readdir.c` in 4.14 — `compat_fillonedir` / `compat_filldir` hooks |
-| `smaps_rollup` | vendor backport `smap_gather_stats(vma, mss)` (no rollup mode) — `SUS_MAP` skips VMA-level in `show_smap` / `show_smaps_rollup` |
+| `compat` readdir | moved to `fs/readdir.c` in 4.14: `compat_fillonedir` / `compat_filldir` hooks |
+| `smaps_rollup` | vendor backport `smap_gather_stats(vma, mss)` (no rollup mode); `SUS_MAP` skips VMA-level in `show_smap` / `show_smaps_rollup` |
 | Mounts | `struct mount` fsnotify marks are RCU pointers in 4.14 (`NULL` init instead of `INIT_HLIST_HEAD`) |
 | Open redirect | `do_filp_open()` post-open re-open (4.14 `do_last()` resolves and opens in one step) |
 | Legacy APIs | `vfs_kern_mount`, legacy IDA API, `fs/proc/cmdline.c`, `fs/pnode.h`, `fs/internal.h` `filename_lookup` |
